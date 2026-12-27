@@ -46,7 +46,7 @@ Genera de manera estructurada los siguientes cuatro componentes:
 ## 2. Condiciones adicionales
 
 - Usar el sitio de Big Data que se mostró en el curso como referencia de estructura (Inicio, Desarrollo, Cierre).
-- Un solo archivo `index.html`, sin librerías externas.
+- Todo el sitio en un solo archivo `index.html`, sin librerías externas. Las tipografías y las imágenes están en `assets/`.
 - Mensajes, colegio y banco inventados, con direcciones `.example`, para no imitar a ninguna institución real.
 - Datos de Panamá con fuente citada.
 
@@ -67,8 +67,9 @@ El borrador del Genially se generó con la IA de Genially (formato Quiz, 3 pregu
 ## 4. Decisiones de diseño
 
 - El contenido se divide en tramos cortos que el estudiante abre a su ritmo (principio de segmentación).
-- El color amarillo se usa solo para marcar lo que hay que mirar (principio de señalización).
-- No hay música, animaciones ni imágenes de relleno (principio de coherencia).
+- En los mensajes y ejercicios, el amarillo marca lo que hay que mirar (principio de señalización).
+- No hay música ni imágenes de relleno: la ilustración de la portada muestra los mensajes que después se trabajan (principio de coherencia).
+- El mensaje de la beca abre la secuencia y vuelve al final con sus señales marcadas, para que el estudiante compare su primera respuesta.
 - Los textos hablan de tú (principio de personalización).
 - Cada error explica su causa y permite volver a intentar.
 

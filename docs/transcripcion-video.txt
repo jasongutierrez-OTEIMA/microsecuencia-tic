@@ -1,0 +1,16 @@
+Te llega este mensaje: «Felicidades, ganaste la beca 2027. Confirma tu cédula y la clave de tu correo antes de las seis de la tarde». ¿Qué haces?
+Si pensaste en abrir el enlace nada más para ver, no eres el único. Con eso cuenta el phishing: alguien se hace pasar por una institución, o por una persona que conoces, para que tú mismo le entregues tus datos.
+En Panamá, cerca de seis de cada diez incidentes que registró el CSIRT en 2025 fueron de este tipo. Hoy vas a aprender a reconocerlo antes de hacer clic.
+Hay cinco señales que puedes revisar en cualquier mensaje. La primera es el remitente. El nombre que ves lo escribe quien envía, así que puede decir «Banco» o «Colegio» y ser mentira. Lo que hay que leer es la dirección completa.
+La segunda es la prisa. «Último aviso», «tienes dos horas», «tu cuenta se elimina hoy». Te apuran para que no te dé tiempo de pensar ni de preguntarle a nadie.
+La tercera es que te pidan contraseñas, códigos o fotos de tu cédula. Ni tu banco ni tu colegio necesitan que les mandes tu clave por mensaje. Tampoco el código que te llega por SMS: ese código es la llave de tu cuenta.
+La cuarta es el enlace. El texto puede decir una cosa y llevarte a otra. En la computadora, pasa el cursor por encima sin hacer clic; en el celular, deja el dedo presionado y lee la dirección antes de abrirla.
+Y la quinta es el archivo que no esperabas: una factura, unas notas, una foto. Si no lo pediste, pregunta por otro medio antes de abrirlo.
+Un detalle más: que el mensaje esté bien escrito no quiere decir que sea verdadero. Hoy cualquiera puede redactar un correo sin faltas de ortografía.
+Vamos a revisar un correo juntos. Dice que viene del aula virtual del colegio, pero mira la dirección: termina en «aula virtual avisos», y ese no es el dominio del colegio. Primera señal.
+El asunto dice «último aviso» y que la cuenta se elimina hoy. Ahí está la prisa. Y más abajo piden responder con el usuario y la contraseña. Con esto ya podríamos cerrar el correo.
+Pero veamos el enlace. El texto muestra la página del colegio. La dirección real, en cambio, termina en «verifica cuenta». La regla es buscar la primera barra después del https y leer lo que está justo antes: ese es el dueño de la página.
+Falta el adjunto, un archivo comprimido que nadie pidió. Son cinco de cinco. ¿Y qué hacemos? No respondemos, no abrimos nada, y entramos al aula virtual escribiendo la dirección nosotros mismos.
+Entonces, antes de tocar un mensaje raro, revisa cinco cosas: quién lo manda, si te mete prisa, qué te pide, a dónde lleva el enlace y si trae un archivo que no esperabas.
+Si ya caíste, no te lo guardes por pena. Cambia la contraseña desde la página oficial y cuéntaselo a un adulto de confianza; si diste datos del banco, hay que llamar al banco ese mismo día.
+Ahora descarga la ficha, resuelve los cinco casos del simulador y guarda tu código final. Nos vemos en el foro.

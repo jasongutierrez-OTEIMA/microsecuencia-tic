@@ -59,7 +59,10 @@ Genera de manera estructurada los siguientes cuatro componentes:
 | Guion y transcripción | `docs/transcripcion-video.txt` |
 | Ficha impresa | `assets/pdf/guia-phishing.pdf` |
 | Diagnóstico y laboratorio | Sección Desarrollo |
+| Tres retos en Genially | https://view.genially.com/6b3125f3c241df692b2ed818 |
 | Simulador con código | Sección Cierre |
+
+El borrador del Genially se generó con la IA de Genially (formato Quiz, 3 preguntas, estilo Hand-drawn) a partir de las preguntas de este proyecto. Después se rehicieron los retos 1 y 2, el repaso y la pantalla final, y se escribieron las explicaciones de cada respuesta.
 
 ## 4. Decisiones de diseño
 

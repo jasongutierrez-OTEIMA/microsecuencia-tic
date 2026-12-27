@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing: cómo reconocerlo antes de hacer clic</title>
+<meta name="description" content="Microsecuencia para estudiantes de media: cinco señales para reconocer un mensaje de phishing y qué hacer si ya hiciste clic.">
+<style>
+  :root {
+    --tinta: #1b1b1b;
+    --gris: #565656;
+    --linea: #1b1b1b;
+    --linea-suave: #c9c9c9;
+    --vino: #870038;
+    --marcador: #ffe680;
+    --bien: #1d6b3a;
+    --mal: #a3260f;
+    --papel: #ffffff;
+    --fondo-msg: #f5f5f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 1.0625rem; line-height: 1.6;
+    color: var(--tinta); background: var(--papel);
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
+  h1 { font-size: clamp(2.1rem, 6vw, 3.3rem); margin-bottom: 1rem; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: .75rem; }
+  h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+  p { margin-bottom: 1rem; max-width: 68ch; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; max-width: 68ch; }
+  li { margin-bottom: .35rem; }
+  a { color: var(--vino); }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--vino); outline-offset: 2px; }
+  .ancho { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+  .saltar { position: absolute; left: -999px; }
+  .saltar:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 9; }
+
+  .barra { border-bottom: 1.5px solid var(--linea); background: var(--papel); }
+  .barra .ancho { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; align-items: baseline; justify-content: space-between; padding-top: .8rem; padding-bottom: .8rem; }
+  .barra nav { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; }
+  .barra nav a { color: var(--tinta); text-decoration: none; padding: .35rem 0; }
+  .barra nav a:hover { text-decoration: underline; text-decoration-color: var(--vino); text-underline-offset: 5px; }
+  .barra .avance { color: var(--gris); font-size: .95rem; }
+
+  .portada { display: grid; grid-template-columns: 1fr 250px; gap: 2.5rem; align-items: center; padding-top: 3rem; padding-bottom: 3rem; }
+  .portada svg { width: 100%; height: auto; }
+  .sintesis { font-size: 1.2rem; }
+  .objetivo { border-left: 4px solid var(--vino); padding-left: 1rem; margin: 1.5rem 0; }
+  .objetivo p { margin: 0; }
+
+  section.momento { border-top: 1.5px solid var(--linea); padding: 2.75rem 0 1.5rem; }
+  .titulo-momento { display: flex; gap: 1rem; align-items: baseline; }
+  .numero { font-family: Georgia, serif; font-size: 2.6rem; font-weight: bold; color: var(--vino); line-height: 1; }
+  .bloque { margin: 2.25rem 0; }
+
+  .boton { display: inline-block; background: var(--tinta); color: #fff; border: 1.5px solid var(--tinta); padding: .6rem 1.1rem; text-decoration: none; cursor: pointer; min-height: 44px; }
+  .boton:hover { background: #fff; color: var(--tinta); }
+  .boton.claro { background: #fff; color: var(--tinta); }
+  .boton.claro:hover { background: var(--tinta); color: #fff; }
+  .fila { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1rem; }
+
+  .mensaje { background: var(--fondo-msg); border: 1.5px solid var(--linea); max-width: 34rem; padding: 1rem 1.1rem; margin: 1rem 0 1.25rem; overflow-wrap: anywhere; }
+  .mensaje p { margin: 0; }
+  .mensaje .de { font-size: .92rem; color: var(--gris); border-bottom: 1px solid var(--linea-suave); padding-bottom: .4rem; margin-bottom: .6rem; }
+
+  .opciones { display: grid; gap: .5rem; max-width: 44rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+  .opcion { width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--linea); padding: .65rem .9rem; cursor: pointer; min-height: 44px; overflow-wrap: anywhere; }
+  .opcion:hover:not(:disabled) { background: var(--fondo-msg); }
+  .opcion[aria-pressed="true"] { background: var(--marcador); }
+  .opcion.bien { border-color: var(--bien); box-shadow: inset 6px 0 0 var(--bien); padding-left: 1.2rem; }
+  .opcion.mal { border-color: var(--mal); box-shadow: inset 6px 0 0 var(--mal); padding-left: 1.2rem; }
+  .opcion:disabled { cursor: default; color: var(--tinta); opacity: 1; }
+  .respuesta { max-width: 44rem; min-height: 1.6rem; }
+  .respuesta strong.b { color: var(--bien); }
+  .respuesta strong.m { color: var(--mal); }
+
+  .video { position: relative; aspect-ratio: 16 / 9; border: 1.5px solid var(--linea); background: var(--fondo-msg); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video .espera { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; }
+  details { border-top: 1px solid var(--linea-suave); border-bottom: 1px solid var(--linea-suave); padding: .7rem 0; margin-top: 1rem; }
+  summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+  details > div { padding-top: .8rem; }
+
+  .pestanas { display: flex; flex-wrap: wrap; border-bottom: 1.5px solid var(--linea); gap: 0 .25rem; }
+  .pestanas button { background: none; border: 0; border-bottom: 5px solid transparent; padding: .55rem .9rem .4rem; cursor: pointer; min-height: 44px; }
+  .pestanas button[aria-selected="true"] { border-bottom-color: var(--vino); font-weight: 600; }
+  .panel { padding-top: 1rem; }
+
+  .senal { border-bottom: 1px solid var(--linea-suave); }
+  .senal:first-of-type { border-top: 1px solid var(--linea-suave); }
+  .senal > h4 { font: inherit; }
+  .senal > h4 button { width: 100%; background: none; border: 0; text-align: left; padding: .85rem 0; cursor: pointer; display: flex; gap: 1rem; align-items: baseline; font-size: 1.12rem; font-weight: 600; }
+  .senal > h4 button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .senal .n { color: var(--vino); font-family: Georgia, serif; font-size: 1.4rem; min-width: 1.2rem; }
+  .senal .mas { margin-left: auto; font-weight: 400; color: var(--gris); font-size: .95rem; white-space: nowrap; }
+  .senal .cuerpo { padding: 0 0 1rem 2.2rem; }
+
+  .direccion { font-family: Consolas, "Liberation Mono", Menlo, monospace; display: flex; flex-wrap: wrap; margin: .5rem 0 1rem; }
+  .direccion span { padding: .3rem 0; }
+  .direccion small { display: block; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: .82rem; color: var(--gris); }
+  .direccion .dueno { background: var(--marcador); padding: .3rem .35rem; }
+  .direccion .dueno small { color: var(--tinta); }
+
+  .correo { border: 1.5px solid var(--linea); max-width: 44rem; margin: 1rem 0; }
+  .correo .cab { border-bottom: 1.5px solid var(--linea); padding: .8rem 1rem; background: var(--fondo-msg); }
+  .correo .cab p, .correo .txt p { margin-bottom: .55rem; }
+  .correo .txt { padding: 1rem; }
+  .correo .pie-correo { border-top: 1px solid var(--linea-suave); padding: .7rem 1rem; }
+  .pista { background: none; border: 0; border-bottom: 1.5px dotted #8a8a8a; cursor: pointer; text-align: left; padding: .12rem .1rem; display: inline; overflow-wrap: anywhere; }
+  .pista:hover { background: #ececec; }
+  .pista.hallada { background: var(--marcador); border-bottom: 1.5px solid var(--tinta); }
+  .pista.neutra { background: #e4e4e4; }
+  .pista.enlace { color: #0b3fa8; text-decoration: underline; }
+  .destino { display: block; font-family: Consolas, "Liberation Mono", monospace; font-size: .9rem; color: var(--gris); margin-top: .3rem; overflow-wrap: anywhere; }
+
+  .descarga { border: 1.5px solid var(--linea); padding: 1.25rem; max-width: 44rem; }
+  .hecho { margin-top: 1rem; }
+  .btn-toggle { background: none; border: 1.5px solid var(--linea-suave); padding: .5rem .9rem; cursor: pointer; min-height: 44px; }
+  .btn-toggle:hover { border-color: var(--linea); }
+  .is-completed .btn-toggle { border-color: var(--bien); color: var(--bien); font-weight: 600; }
+
+  .sim { border: 1.5px solid var(--linea); padding: 1.4rem; }
+  .sim .paso { color: var(--gris); margin-bottom: .4rem; }
+  .sim input { border: 1.5px solid var(--linea); padding: .55rem .7rem; width: min(100%, 22rem); min-height: 44px; display: block; margin-top: .3rem; }
+  .codigo { font-family: Consolas, "Liberation Mono", monospace; font-size: clamp(1.3rem, 5vw, 1.9rem); font-weight: 700; background: var(--marcador); display: inline-block; padding: .35rem .7rem; margin: .3rem 0 .8rem; }
+
+  .refs { list-style: none; padding: 0; max-width: none; }
+  .refs li { padding-left: 2rem; text-indent: -2rem; margin-bottom: .8rem; overflow-wrap: anywhere; }
+  footer { border-top: 1.5px solid var(--linea); margin-top: 2rem; padding: 1.5rem 0 3rem; font-size: .97rem; color: var(--gris); }
+  footer p { margin-bottom: .3rem; }
+  .nota { font-size: .95rem; color: var(--gris); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .portada { grid-template-columns: 1fr; padding-top: 2rem; padding-bottom: 2rem; gap: 1.25rem; }
+    .portada svg { max-width: 170px; }
+    .senal .cuerpo { padding-left: 0; }
+    .senal .mas { display: none; }
+    .sim { padding: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print { .barra nav, .boton, .btn-toggle, .sim, .video { display: none; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra">
+  <div class="ancho">
+    <nav aria-label="Secciones">
+      <a href="#inicio">1. Inicio</a>
+      <a href="#desarrollo">2. Desarrollo</a>
+      <a href="#cierre">3. Cierre</a>
+      <a href="#foro">Foro</a>
+      <a href="#referencias">Referencias</a>
+    </nav>
+    <span class="avance" id="avance" aria-live="polite">0 de 3 medios completados</span>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <div class="ancho portada">
+    <div>
+      <h1>Phishing: cómo reconocerlo antes de hacer clic</h1>
+      <p class="sintesis">Los mensajes falsos llegan al correo, al celular y a WhatsApp. Aquí aprendes a revisarlos en menos de un minuto.</p>
+      <div class="objetivo">
+        <p><strong>Objetivo.</strong> Identificar cinco señales de phishing en mensajes de correo, SMS, WhatsApp y llamadas, y decidir qué hacer en cada caso sin entregar datos personales.</p>
+      </div>
+      <p class="nota">Dirigido a estudiantes de media. Toma unos 25 minutos y se puede hacer desde el celular.</p>
+      <a class="boton" href="#inicio">Empezar</a>
+    </div>
+    <svg viewBox="0 0 250 300" role="img" aria-label="Dibujo de un sobre colgado de un anzuelo" fill="none" stroke="#1b1b1b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M127 4 C126 30 128 52 127 78" stroke-width="2"/>
+      <path d="M127 78 a7 7 0 1 0 .5 .2" stroke="#870038"/>
+      <path d="M127 93 C128 118 127 138 127 160 C127 192 84 194 83 160 L82 147" stroke="#870038" stroke-width="5"/>
+      <path d="M82 146 L73 161 M82 146 L93 157" stroke="#870038" stroke-width="5"/>
+      <path d="M31 172 L213 163 L220 279 L37 287 Z" fill="#fff"/>
+      <path d="M31 172 L127 236 L213 163"/>
+      <path d="M37 287 L104 221 M220 279 L150 217"/>
+      <path d="M127 156 C127 192 84 194 83 160" stroke="#870038" stroke-width="5"/>
+      <path d="M22 205 l-12 -3 M24 226 l-13 3 M231 196 l12 -4 M234 219 l12 2" stroke-width="2.4"/>
+    </svg>
+  </div>
+
+  <!-- ==================== 1. INICIO ==================== -->
+  <section class="momento" id="inicio">
+    <div class="ancho">
+      <div class="titulo-momento"><span class="numero" aria-hidden="true">1</span><h2>Inicio</h2></div>
+
+      <div class="bloque">
+        <h3>¿Qué harías con este mensaje?</h3>
+        <p>Responde lo que harías de verdad. No hay nota, y al final vuelves a ver tu respuesta.</p>
+        <div class="mensaje">
+          <p class="de">WhatsApp · número que no tienes guardado</p>
+          <p>¡Felicidades! 🎉 Fuiste seleccionado para la BECA 2027. Confirma tu cédula y la clave de tu correo antes de las 6:00 p. m. de hoy o se la damos a otro estudiante: https://beca-2027-confirma.example/registro</p>
+        </div>
+        <ul class="opciones" id="prediccion"></ul>
+        <p class="respuesta" id="prediccion-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="bloque" id="card-modulo-1">
+        <h3>Video: cinco señales en cuatro minutos</h3>
+        <div class="video" id="video"></div>
+        <details>
+          <summary>Leer la transcripción del video</summary>
+          <div><p><strong>Edwin Sire.</strong> Te llega este mensaje: «Felicidades, ganaste la beca 2027. Confirma tu cédula y la clave de tu correo antes de las seis de la tarde». ¿Qué haces? Si pensaste en abrir el enlace nada más para ver, no eres el único. Con eso cuenta el phishing: alguien se hace pasar por una institución, o por una persona que conoces, para que tú mismo le entregues tus datos. En Panamá, cerca de seis de cada diez incidentes que registró el CSIRT en 2025 fueron de este tipo. Hoy vas a aprender a reconocerlo antes de hacer clic.</p><p><strong>Anthony Pinto.</strong> Hay cinco señales que puedes revisar en cualquier mensaje. La primera es el remitente. El nombre que ves lo escribe quien envía, así que puede decir «Banco» o «Colegio» y ser mentira. Lo que hay que leer es la dirección completa. La segunda es la prisa. «Último aviso», «tienes dos horas», «tu cuenta se elimina hoy». Te apuran para que no te dé tiempo de pensar ni de preguntarle a nadie. La tercera es que te pidan contraseñas, códigos o fotos de tu cédula. Ni tu banco ni tu colegio necesitan que les mandes tu clave por mensaje. Tampoco el código que te llega por SMS: ese código es la llave de tu cuenta. La cuarta es el enlace. El texto puede decir una cosa y llevarte a otra. En la computadora, pasa el cursor por encima sin hacer clic; en el celular, deja el dedo presionado y lee la dirección antes de abrirla. Y la quinta es el archivo que no esperabas: una factura, unas notas, una foto. Si no lo pediste, pregunta por otro medio antes de abrirlo. Un detalle más: que el mensaje esté bien escrito no quiere decir que sea verdadero. Hoy cualquiera puede redactar un correo sin faltas de ortografía.</p><p><strong>Jason Gutiérrez.</strong> Vamos a revisar un correo juntos. Dice que viene del aula virtual del colegio, pero mira la dirección: termina en «aula virtual avisos», y ese no es el dominio del colegio. Primera señal. El asunto dice «último aviso» y que la cuenta se elimina hoy. Ahí está la prisa. Y más abajo piden responder con el usuario y la contraseña. Con esto ya podríamos cerrar el correo. Pero veamos el enlace. El texto muestra la página del colegio. La dirección real, en cambio, termina en «verifica cuenta». La regla es buscar la primera barra después del https y leer lo que está justo antes: ese es el dueño de la página. Falta el adjunto, un archivo comprimido que nadie pidió. Son cinco de cinco. ¿Y qué hacemos? No respondemos, no abrimos nada, y entramos al aula virtual escribiendo la dirección nosotros mismos.</p><p><strong>Edwin Sire.</strong> Entonces, antes de tocar un mensaje raro, revisa cinco cosas: quién lo manda, si te mete prisa, qué te pide, a dónde lleva el enlace y si trae un archivo que no esperabas. Si ya caíste, no te lo guardes por pena. Cambia la contraseña desde la página oficial y cuéntaselo a un adulto de confianza; si diste datos del banco, hay que llamar al banco ese mismo día. Ahora descarga la ficha, resuelve los cinco casos del simulador y guarda tu código final. Nos vemos en el foro.</p></div>
+        </details>
+        <div class="hecho"><button type="button" class="btn-toggle" onclick="toggleProgreso('modulo-1')">Marcar como completado</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. DESARROLLO ==================== -->
+  <section class="momento" id="desarrollo">
+    <div class="ancho">
+      <div class="titulo-momento"><span class="numero" aria-hidden="true">2</span><h2>Desarrollo</h2></div>
+
+      <div class="bloque">
+        <h3>Qué es el phishing</h3>
+        <p>Es un engaño en el que alguien se hace pasar por una institución o por una persona conocida para que le entregues contraseñas, datos de tarjetas o acceso a tu dispositivo (INCIBE, s. f.). No necesita romper ningún sistema. Le basta con que tú le abras la puerta.</p>
+        <p>En Panamá, cerca de 6 de cada 10 incidentes que registró el CSIRT en 2025 fueron de phishing (Paz, 2026). Y entre enero y octubre de 2026 el Ministerio Público contó 5,567 casos de estafas y otros fraudes, unos 18 por día (Hernández, 2026). Esa segunda cifra incluye toda clase de estafas, no solo las digitales.</p>
+        <p>Conocer el peligro no basta. En una encuesta en un centro regional de la Universidad de Panamá, la gente sabía que existía el riesgo y aun así le costaba reconocer un correo falso y manejarlo bien (Candanedo Yau, 2025).</p>
+      </div>
+
+      <div class="bloque">
+        <h3>Por dónde llega</h3>
+        <div class="pestanas" role="tablist" aria-label="Canales del phishing" id="canales"></div>
+        <div class="panel" id="canal-panel" role="tabpanel" tabindex="0" aria-live="polite"></div>
+      </div>
+
+      <div class="bloque">
+        <h3>Cinco señales</h3>
+        <p>Abre cada una. Con encontrar dos en el mismo mensaje ya tienes motivo para no responder.</p>
+        <div id="senales"></div>
+        <p style="margin-top:1rem">Que un mensaje esté bien escrito no lo hace verdadero. Antes los delataban las faltas de ortografía, pero hoy cualquiera redacta un texto correcto en segundos.</p>
+      </div>
+
+      <div class="bloque">
+        <h3>Laboratorio: revisa este correo</h3>
+        <p>Hay cinco señales escondidas. Toca las partes subrayadas con puntos que te parezcan sospechosas. Ojo, que también hay partes que no prueban nada.</p>
+        <div class="correo" id="correo">
+          <div class="cab">
+            <p>De: Aula Virtual <button type="button" class="pista" data-k="remitente">&lt;soporte@aula-virtual-avisos.example&gt;</button></p>
+            <p>Para: <button type="button" class="pista" data-k="para">daniela@colegiovallenuevo.example</button></p>
+            <p style="margin:0">Asunto: <button type="button" class="pista" data-k="prisa"><strong>ÚLTIMO AVISO: tu cuenta se elimina hoy</strong></button></p>
+          </div>
+          <div class="txt">
+            <p><button type="button" class="pista" data-k="saludo">Estimado usuario:</button></p>
+            <p>Encontramos un problema con tu cuenta del aula virtual y tus notas del trimestre se pueden perder.</p>
+            <p>Para conservarla, <button type="button" class="pista" data-k="datos">responde este correo con tu usuario y tu contraseña</button> o verifica tu cuenta aquí:</p>
+            <p><button type="button" class="pista enlace" data-k="enlace">www.colegiovallenuevo.example/aula</button>
+              <span class="destino" id="destino" hidden>Dirección real: https://colegiovallenuevo.example.verifica-cuenta.example/aula</span></p>
+            <p style="margin:0"><button type="button" class="pista" data-k="firma">Colegio Valle Nuevo · Departamento de Informática</button></p>
+          </div>
+          <div class="pie-correo">Adjunto: <button type="button" class="pista" data-k="adjunto">Notas_trimestre.zip</button></div>
+        </div>
+        <p id="lab-cuenta"><strong>Señales encontradas: 0 de 5</strong></p>
+        <p class="respuesta" id="lab-msg" aria-live="polite">El colegio de Daniela usa el dominio colegiovallenuevo.example.</p>
+        <div class="fila">
+          <button type="button" class="boton claro" id="lab-mostrar">Mostrar las que faltan</button>
+          <button type="button" class="boton claro" id="lab-reiniciar">Empezar de nuevo</button>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>¿Cuál es la página verdadera?</h3>
+        <p>El Banco del Valle usa el dominio <strong>bancodelvalle.example</strong>. Solo una de estas direcciones es suya.</p>
+        <ul class="opciones" id="dominio"></ul>
+        <p class="respuesta" id="dominio-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="bloque" id="card-modulo-2">
+        <h3>Ficha para imprimir</h3>
+        <div class="descarga">
+          <p>Dos páginas con los conceptos, los pasos para revisar un mensaje, los errores más comunes y qué hacer si ya hiciste clic. Sirve para pegarla en el cuaderno o dejarla en la casa.</p>
+          <a class="boton" href="assets/pdf/guia-phishing.pdf" target="_blank" rel="noopener noreferrer">Abrir la ficha en PDF</a>
+        </div>
+        <div class="hecho"><button type="button" class="btn-toggle" onclick="toggleProgreso('modulo-2')">Marcar como completado</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CIERRE ==================== -->
+  <section class="momento" id="cierre">
+    <div class="ancho">
+      <div class="titulo-momento"><span class="numero" aria-hidden="true">3</span><h2>Cierre</h2></div>
+
+      <div id="card-modulo-3">
+        <div class="bloque" id="bloque-genially" hidden>
+          <h3>Tres retos en Genially</h3>
+          <p>Practica con tres retos cortos. La última pantalla te da una clave; anótala junto con el código del simulador.</p>
+          <div class="video" id="genially"></div>
+        </div>
+
+        <div class="bloque">
+          <h3>Simulador: la semana de Daniela</h3>
+          <p>Daniela tiene 16 años y esta semana le llegaron cinco mensajes. Decide por ella. Si te equivocas, lees por qué y vuelves a intentar.</p>
+          <div class="sim" id="sim"></div>
+        </div>
+
+        <div class="hecho"><button type="button" class="btn-toggle" onclick="toggleProgreso('modulo-3')">Marcar como completado</button></div>
+      </div>
+
+      <div class="bloque">
+        <h3>Si ya hiciste clic</h3>
+        <ol>
+          <li>Cierra la página y no escribas nada más.</li>
+          <li>Si diste una contraseña, cámbiala desde la página oficial. Cámbiala también donde uses la misma.</li>
+          <li>Activa la verificación en dos pasos: así la contraseña sola no alcanza para entrar.</li>
+          <li>Si diste datos bancarios, hay que llamar al banco ese mismo día.</li>
+          <li>Si descargaste un archivo, no lo abras y pasa el antivirus.</li>
+          <li>Guarda capturas y cuéntaselo a tu familia o a un docente. Caer en un engaño no es motivo de vergüenza.</li>
+        </ol>
+        <p>Para denunciar en Panamá se acude a la sede del Ministerio Público más cercana, con las capturas o conversaciones que sirvan de prueba. En Chiriquí está en David, vía Aeropuerto, Alto Verde, PH Torres, planta baja (Ministerio Público de Panamá, s. f.-a).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="momento" id="foro">
+    <div class="ancho">
+      <h2>Foro</h2>
+      <p>Lleva tu respuesta al foro de la clase y contéstale al menos a un compañero:</p>
+      <div class="objetivo"><p>Hay gente con años de experiencia en internet que también cae en estos engaños. ¿Qué crees que pesa más, no conocer las señales o estar apurado cuando llega el mensaje? Cuenta un caso que hayas visto, sin dar nombres ni datos de nadie.</p></div>
+    </div>
+  </section>
+
+  <section class="momento" id="referencias">
+    <div class="ancho">
+      <h2>Referencias</h2>
+      <ul class="refs">
+        <li>Candanedo Yau, R. M. (2025). Phishing y spam: Un correo malintencionado. Seguridad digital de tu información ante el robo de datos. <em>Acción y Reflexión Educativa</em>, (51), 235–254. <a href="https://doi.org/10.48204/j.are.n51.a8862" target="_blank" rel="noopener noreferrer">https://doi.org/10.48204/j.are.n51.a8862</a></li>
+        <li>Hernández, A. (2026, 27 de noviembre). Panamá supera los 5,500 casos de estafas y fraudes en los primeros diez meses de 2026. <em>Infobae</em>. <a href="https://www.infobae.com/panama/2026/11/27/panama-supera-los-5500-casos-de-estafas-y-fraudes-en-los-primeros-diez-meses-de-2026/" target="_blank" rel="noopener noreferrer">https://www.infobae.com/panama/2026/11/27/panama-supera-los-5500-casos-de-estafas-y-fraudes-en-los-primeros-diez-meses-de-2026/</a></li>
+        <li>Instituto Nacional de Ciberseguridad [INCIBE]. (s. f.). <em>Phishing</em>. Recuperado el 27 de diciembre de 2026, de <a href="https://www.incibe.es/ciudadania/tematicas/ingenieria-social-fraudes-online/phishing" target="_blank" rel="noopener noreferrer">https://www.incibe.es/ciudadania/tematicas/ingenieria-social-fraudes-online/phishing</a></li>
+        <li>Ministerio Público de Panamá. (s. f.-a). <em>Denuncia de delito informático</em>. Recuperado el 27 de diciembre de 2026, de <a href="https://ministeriopublico.gob.pa/denuncias/denuncia-del-delito-informatico" target="_blank" rel="noopener noreferrer">https://ministeriopublico.gob.pa/denuncias/denuncia-del-delito-informatico</a></li>
+        <li>Ministerio Público de Panamá. (s. f.-b). <em>Intentan suplantar la identidad del Ministerio Público creando sitio web fraudulento</em> [Nota de prensa]. Recuperado el 27 de diciembre de 2026, de <a href="https://ministeriopublico.gob.pa/notas-de-prensa/ntentan-suplantar-la-identidad-del-ministerio-publico-creando-sitio-web-fraudulento/" target="_blank" rel="noopener noreferrer">https://ministeriopublico.gob.pa/notas-de-prensa/ntentan-suplantar-la-identidad-del-ministerio-publico-creando-sitio-web-fraudulento/</a></li>
+        <li>Paz, F. (2026, 15 de abril). Phishing es el principal ataque informático que se registra en el país. <em>Panamá América</em>. <a href="https://www.panamaamerica.com.pa/tecnologia/phishing-es-el-principal-ataque-informatico-que-se-registra-en-el-pais-1260704" target="_blank" rel="noopener noreferrer">https://www.panamaamerica.com.pa/tecnologia/phishing-es-el-principal-ataque-informatico-que-se-registra-en-el-pais-1260704</a></li>
+      </ul>
+      <p class="nota">El colegio, el banco, las personas y los mensajes de los ejercicios son inventados. Sus direcciones terminan en .example porque ese dominio está reservado para ejemplos y no abre ninguna página.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="ancho">
+    <p>Edwin Sire, Anthony Pinto y Jason Gutiérrez</p>
+    <p>Maestría en TIC · Diseño de Recursos Multimedia en Entornos Virtuales · Universidad Tecnológica OTEIMA</p>
+    <p>Contenido elaborado con apoyo de inteligencia artificial. El prompt y las fuentes están en la carpeta docs del repositorio.</p>
+  </div>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   PARA EL EQUIPO: pegar aquí los enlaces cuando estén listos.
+   video:    enlace de YouTube, o el "src" del código para insertar de ScreenPal
+   genially: enlace público, por ejemplo https://view.genially.com/xxxxxxxx
+   ------------------------------------------------------------------ */
+const CONFIG = {
+  video: "",
+  genially: ""
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* localStorage puede estar bloqueado: en ese caso el sitio sigue sin guardar */
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+/* ---------- Avance por medio ---------- */
+const MODULOS = ['modulo-1', 'modulo-2', 'modulo-3'];
+function pintarAvance() {
+  const n = MODULOS.filter(m => $('card-' + m).classList.contains('is-completed')).length;
+  $('avance').textContent = n + ' de 3 medios completados';
+}
+function ponerProgreso(id, listo) {
+  const t = $('card-' + id), b = t.querySelector('.btn-toggle');
+  t.classList.toggle('is-completed', listo);
+  b.textContent = listo ? '✓ Completado' : 'Marcar como completado';
+  b.setAttribute('aria-pressed', listo);
+  guardar('progreso-' + id, listo ? 'true' : 'false');
+  pintarAvance();
+}
+function toggleProgreso(id) {
+  ponerProgreso(id, !$('card-' + id).classList.contains('is-completed'));
+}
+
+/* ---------- Video y Genially ---------- */
+function urlVideo(u) {
+  const m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
+  return m ? 'https://www.youtube-nocookie.com/embed/' + m[1] + '?cc_load_policy=1&hl=es' : u;
+}
+function insertar(caja, url, titulo) {
+  const f = document.createElement('iframe');
+  f.src = url; f.title = titulo; f.allowFullscreen = true; f.loading = 'lazy';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+  caja.appendChild(f);
+}
+function cargarMedios() {
+  if (CONFIG.video) {
+    insertar($('video'), urlVideo(CONFIG.video.trim()), 'Video: cinco señales de phishing');
+  } else {
+    $('video').innerHTML = '<div class="espera"><p><strong>El video se publicará en este espacio.</strong></p><p>Mientras tanto puedes leer la transcripción que está abajo.</p></div>';
+  }
+  if (CONFIG.genially) {
+    $('bloque-genially').hidden = false;
+    insertar($('genially'), CONFIG.genially.trim(), 'Retos sobre phishing en Genially');
+  }
+}
+
+/* ---------- Predicción inicial ---------- */
+const PREDICCION = [
+  'Abro el enlace para ver de qué se trata, sin llenar nada todavía.',
+  'Lleno los datos rápido, porque el plazo vence hoy.',
+  'Le pregunto a ese mismo número si la beca es real.',
+  'No toco el enlace y pregunto directamente en la institución que da becas.'
+];
+function pintarPrediccion() {
+  const elegida = leer('prediccion');
+  $('prediccion').innerHTML = '';
+  PREDICCION.forEach((txt, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'opcion'; b.textContent = txt;
+    b.setAttribute('aria-pressed', elegida === String(i));
+    b.onclick = () => {
+      predMemoria = i; guardar('prediccion', i);
+      document.querySelectorAll('#prediccion .opcion').forEach((o, j) => o.setAttribute('aria-pressed', j === i));
+      $('prediccion-msg').textContent = 'Respuesta guardada. La vuelves a ver al terminar el simulador.';
+    };
+    li.appendChild(b); $('prediccion').appendChild(li);
+  });
+  if (elegida !== null) predMemoria = Number(elegida);
+}
+let predMemoria = null;
+
+/* ---------- Canales ---------- */
+const CANALES = [
+  ['Correo', 'Es el canal clásico. Imita a bancos, tiendas, redes sociales o a tu propio colegio.', 'Lo que más lo delata es la dirección del remitente, que casi nunca coincide con la institución.'],
+  ['SMS', 'Se le llama smishing. Suele hablar de un paquete retenido, una multa o un pago pendiente, y trae un enlace corto.', 'Un enlace corto no te deja ver a dónde vas. Busca la aplicación o la página oficial por tu cuenta.'],
+  ['WhatsApp', 'Llega de un número desconocido, o de un contacto real al que le robaron la cuenta. Pide dinero, un código o que reenvíes una promoción.', 'Si un amigo te pide algo raro, llámalo antes de responder. Que sea su foto no significa que sea él.'],
+  ['Llamada', 'Se le llama vishing. Alguien dice que es del banco o de soporte técnico y te pide el código que acaba de llegarte.', 'Cuelga y llama tú al número oficial. Ese código es para ti, no para quien te llama.'],
+  ['Código QR', 'Lo pegan en afiches, mesas o parquímetros, a veces encima del verdadero.', 'La cámara te muestra la dirección antes de abrirla. Léela igual que leerías un enlace.']
+];
+function pintarCanales() {
+  const tabs = $('canales');
+  CANALES.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.id = 'tab-' + i; b.textContent = c[0];
+    b.setAttribute('aria-controls', 'canal-panel');
+    b.onclick = () => verCanal(i);
+    b.onkeydown = (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const j = (i + d + CANALES.length) % CANALES.length; verCanal(j); $('tab-' + j).focus(); }
+    };
+    tabs.appendChild(b);
+  });
+  verCanal(0);
+}
+function verCanal(i) {
+  CANALES.forEach((_, j) => { $('tab-' + j).setAttribute('aria-selected', j === i); $('tab-' + j).tabIndex = j === i ? 0 : -1; });
+  $('canal-panel').setAttribute('aria-labelledby', 'tab-' + i);
+  $('canal-panel').innerHTML = '<p>' + CANALES[i][1] + '</p><p><strong>En qué fijarte:</strong> ' + CANALES[i][2] + '</p>';
+}
+
+/* ---------- Señales ---------- */
+const SENALES = [
+  ['El remitente no coincide', '<p>El nombre que aparece lo escribe quien envía, así que puede poner «Banco» o «Colegio». Abre los detalles y lee la dirección completa. Si la institución usa un dominio propio y el mensaje viene de otro, desconfía.</p>'],
+  ['Te mete prisa', '<p>«Último aviso», «quedan dos horas», «se lo damos a otro». El apuro busca que respondas sin pensar y sin consultar a nadie. Si algo es urgente de verdad, también lo vas a encontrar en la página oficial.</p>'],
+  ['Te pide datos que nadie debe pedirte', '<p>Contraseñas, códigos que llegan por SMS, el número completo de una tarjeta, fotos de tu cédula. El Ministerio Público, por ejemplo, ya aclaró que nunca pide contraseñas para revisar una citación (s. f.-b).</p>'],
+  ['El enlace no lleva a donde dice', '<p>En la computadora, pasa el cursor por encima sin hacer clic. En el celular, deja el dedo presionado. Después lee la dirección por partes:</p><div class="direccion"><span>https://<small>conexión</small></span><span>clientes.<small>sección</small></span><span class="dueno">bancodelvalle.example<small>dueño de la página</small></span><span>/entrar<small>página</small></span></div><p>Busca la primera barra que viene después de https:// y lee lo que está justo antes, de derecha a izquierda. En Panamá muchas direcciones terminan en .com.pa o .gob.pa; ahí lee tres partes, como en ministeriopublico.gob.pa.</p>'],
+  ['Trae un archivo que no esperabas', '<p>Una factura, unas notas, una foto. Los archivos comprimidos (.zip) y los que piden «habilitar contenido» son los más riesgosos. Pregunta por otro medio antes de abrirlos.</p>']
+];
+function pintarSenales() {
+  SENALES.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'senal';
+    d.innerHTML = '<h4><button type="button" aria-expanded="false" aria-controls="senal-' + i + '"><span class="n">' + (i + 1) + '</span><span>' + s[0] + '</span><span class="mas">Abrir</span></button></h4><div class="cuerpo" id="senal-' + i + '" hidden>' + s[1] + '</div>';
+    const b = d.querySelector('button');
+    b.onclick = () => {
+      const abrir = b.getAttribute('aria-expanded') === 'false';
+      b.setAttribute('aria-expanded', abrir); $('senal-' + i).hidden = !abrir;
+      d.querySelector('.mas').textContent = abrir ? 'Cerrar' : 'Abrir';
+    };
+    $('senales').appendChild(d);
+  });
+}
+
+/* ---------- Laboratorio del correo ---------- */
+const PISTAS = {
+  remitente: [true, 'La dirección termina en aula-virtual-avisos.example. El colegio usa colegiovallenuevo.example, así que este correo salió de otro lado.'],
+  prisa: [true, 'Mayúsculas, «último aviso» y «hoy». Todo está puesto para que actúes sin pensar.'],
+  datos: [true, 'Nadie que administre un aula virtual necesita tu contraseña. Con esta señal sola ya puedes descartar el correo.'],
+  enlace: [true, 'El texto muestra la página del colegio, pero la dirección real termina en verifica-cuenta.example. Ese es el verdadero dueño.'],
+  adjunto: [true, 'Es un .zip que nadie pidió. Las notas se consultan dentro del aula virtual, no en un archivo comprimido.'],
+  para: [false, 'Es la dirección de Daniela y está bien escrita. Que tengan tu correo no prueba que sean del colegio: las direcciones se consiguen fácil.'],
+  saludo: [false, 'Un saludo sin nombre puede hacerte dudar, pero no alcanza. Hay correos legítimos que saludan así y correos falsos que usan tu nombre completo.'],
+  firma: [false, 'Una firma o un logo se copian en segundos. No demuestran que el correo sea verdadero ni que sea falso.']
+};
+const TOTAL = Object.values(PISTAS).filter(p => p[0]).length;
+function cuentaLab() { return document.querySelectorAll('#correo .hallada').length; }
+function pintarLab() {
+  const n = cuentaLab();
+  $('lab-cuenta').innerHTML = '<strong>Señales encontradas: ' + n + ' de ' + TOTAL + '</strong>';
+  $('lab-mostrar').hidden = n === TOTAL;
+}
+function tocarPista(b) {
+  const [es, txt] = PISTAS[b.dataset.k];
+  b.classList.add(es ? 'hallada' : 'neutra');
+  if (b.dataset.k === 'enlace') $('destino').hidden = false;
+  pintarLab();
+  let m = es ? '<strong class="b">Es una señal.</strong> ' : '<strong class="m">Esto no prueba nada.</strong> ';
+  m += txt;
+  if (es && cuentaLab() === TOTAL) m += '<br><strong>Ya tienes las cinco.</strong> Lo correcto es no responder, no abrir nada y entrar al aula virtual escribiendo la dirección tú mismo.';
+  $('lab-msg').innerHTML = m;
+}
+function iniciarLab() {
+  document.querySelectorAll('#correo .pista').forEach(b => { b.onclick = () => tocarPista(b); });
+  $('lab-mostrar').onclick = () => {
+    const faltan = [...document.querySelectorAll('#correo .pista')].filter(b => PISTAS[b.dataset.k][0] && !b.classList.contains('hallada'));
+    $('destino').hidden = false;
+    faltan.forEach(b => b.classList.add('hallada'));
+    pintarLab();
+    $('lab-msg').innerHTML = '<strong>Te faltaban estas:</strong><br>' + faltan.map(b => '• ' + PISTAS[b.dataset.k][1]).join('<br>');
+  };
+  $('lab-reiniciar').onclick = () => {
+    document.querySelectorAll('#correo .pista').forEach(b => b.classList.remove('hallada', 'neutra'));
+    $('destino').hidden = true;
+    $('lab-msg').textContent = 'El colegio de Daniela usa el dominio colegiovallenuevo.example.';
+    pintarLab();
+  };
+}
+
+/* ---------- Pregunta con reintento (dominio y simulador) ---------- */
+function pregunta(lista, salida, opciones, alAcertar) {
+  let fallos = 0;
+  lista.innerHTML = ''; salida.innerHTML = '';
+  opciones.forEach(([txt, ok, porque]) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'opcion'; b.textContent = txt;
+    b.onclick = () => {
+      if (ok) {
+        b.classList.add('bien');
+        lista.querySelectorAll('button').forEach(x => x.disabled = true);
+        salida.innerHTML = '<strong class="b">Correcto.</strong> ' + porque;
+        if (alAcertar) alAcertar(fallos === 0);
+      } else {
+        fallos++; b.classList.add('mal'); b.disabled = true;
+        salida.innerHTML = '<strong class="m">No es la mejor opción.</strong> ' + porque + ' Intenta con otra.';
+      }
+    };
+    li.appendChild(b); lista.appendChild(li);
+  });
+}
+const DOMINIO = [
+  ['https://bancodelvalle.example.clientes-seguro.example/entrar', false, 'Empieza con el nombre del banco, pero justo antes de la primera barra dice clientes-seguro.example. Ese es el dueño.'],
+  ['https://bancodelva11e.example/entrar', false, 'Mira bien la palabra «va11e»: tiene dos números uno en lugar de dos letras ele.'],
+  ['https://clientes.bancodelvalle.example/entrar', true, 'Antes de la primera barra está bancodelvalle.example, y «clientes» es solo una sección. Fíjate en que las tres direcciones tienen https: el candado dice que la conexión va cifrada, no que la página sea honesta.']
+];
+
+/* ---------- Simulador ---------- */
+const CASOS = [
+  { canal: 'Lunes · WhatsApp, número desconocido',
+    msg: 'Hola prima, soy Luis. Cambié de número, guarda este. Estoy en un apuro, ¿me pasas 40 dólares? Mañana te los devuelvo 🙏',
+    op: [
+      ['Le pido una foto para confirmar que es Luis.', false, 'La foto la pueden sacar de sus redes sociales, así que no confirma nada.'],
+      ['Llamo a Luis al número que ya tenía guardado.', true, 'Verificas por un medio que tú ya conocías, no por el que te dio el mensaje. Si el número viejo no contesta, sirve preguntarle a otro familiar.'],
+      ['Le mando 10 dólares por si es verdad.', false, 'Mandar menos también es perder dinero, y le avisa al estafador de que respondes.']] },
+  { canal: 'Martes · Correo de avisos@colegiovallenuevo.example',
+    msg: 'Hola, Daniela. El profesor de Física publicó una tarea nueva. La encuentras en el aula virtual, en la sección de la semana 4.',
+    op: [
+      ['Lo reporto como phishing y lo borro.', false, 'El dominio es el del colegio, no pide datos, no apura y no trae enlaces ni archivos. Desconfiar de todo te haría perder avisos reales.'],
+      ['Respondo preguntando si necesitan mi contraseña.', false, 'Nadie la pidió, y la contraseña no se ofrece nunca por correo.'],
+      ['Entro al aula virtual como siempre y busco la tarea.', true, 'El mensaje no tiene ninguna de las cinco señales. Aun así, entrar por tu cuenta es la costumbre más segura.']] },
+  { canal: 'Miércoles · SMS',
+    msg: 'Su paquete está retenido. Pague 1.99 de impuesto en las próximas 3 horas o será devuelto: https://paq-pagos.example/k7',
+    op: [
+      ['Busco la página de la empresa de envíos por mi cuenta y reviso el número de rastreo.', true, 'Si hay un paquete, ahí aparece. Si no esperabas ninguno, ya sabes qué era el mensaje.'],
+      ['Pago: es menos de dos dólares.', false, 'El monto pequeño es la carnada. Lo que buscan son los datos de la tarjeta.'],
+      ['Abro el enlace solo para ver si aparece mi nombre.', false, 'Pueden tener tu nombre de antemano. Además, al abrirlo confirmas que tu número está activo.']] },
+  { canal: 'Jueves · Llamada',
+    msg: '«Le hablamos del Banco del Valle. Alguien intenta entrar a la cuenta de su mamá. Para bloquearlo, dígame el código de seis números que le acaba de llegar.»',
+    op: [
+      ['Doy el código, porque la cuenta está en peligro.', false, 'Ese código es el que necesita el estafador para entrar. Llegó porque él lo pidió en ese momento.'],
+      ['Cuelgo, le aviso a mi mamá y llamamos al número que está en la tarjeta.', true, 'El número lo eliges tú, no quien llamó. Si de verdad pasa algo, el banco lo confirma por esa vía.'],
+      ['Le pido que me diga su nombre y su número de empleado.', false, 'Se inventa los dos en un segundo. Que suene profesional no es una prueba.']] },
+  { canal: 'Viernes · Mensaje de su amigo Kevin',
+    msg: 'Metí mi clave de Instagram en una página para ganar seguidores y ahora creo que era falsa. ¿Qué hago primero?',
+    op: [
+      ['Que espere unos días a ver si pasa algo.', false, 'Cada minuto cuenta. Con la clave pueden cambiar el correo de la cuenta y dejarlo fuera.'],
+      ['Que borre la aplicación del celular.', false, 'Borrar la aplicación no cambia la clave. La cuenta sigue abierta para quien la tenga.'],
+      ['Que cambie la clave desde la aplicación oficial y active la verificación en dos pasos.', true, 'Así la clave robada deja de servir. También debe cambiarla en cualquier otro sitio donde use la misma y avisar a sus contactos.']] }
+];
+let caso = 0, primeros = 0, alumno = '';
+/* Mismo nombre y mismo resultado dan siempre el mismo código: el docente puede comprobarlo */
+function codigo(nombre, n) {
+  const s = nombre.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ') + '|' + n + '|phishing-tic';
+  let h = 2166136261;
+  for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return 'PHI-' + n + 'DE5-' + h.toString(36).toUpperCase().padStart(7, '0').slice(-5);
+}
+function simInicio() {
+  caso = 0; primeros = 0;
+  $('sim').innerHTML = '<form id="sim-form"><label for="sim-nombre">Escribe tu nombre para generar el código al final. No se envía a ningún lado.<input id="sim-nombre" autocomplete="name" maxlength="60" required></label><div class="fila"><button class="boton" type="submit">Comenzar</button></div></form>';
+  $('sim-nombre').value = alumno;
+  $('sim-form').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('sim-nombre').value.trim();
+    if (!v) { $('sim-nombre').focus(); return; }
+    alumno = v; simCaso(true);
+  };
+}
+function simCaso(foco) {
+  const c = CASOS[caso];
+  $('sim').innerHTML = '<p class="paso" id="sim-paso" tabindex="-1">Caso ' + (caso + 1) + ' de ' + CASOS.length + '</p><div class="mensaje"><p class="de"></p><p class="cu"></p></div><p><strong>¿Qué hace Daniela?</strong></p><ul class="opciones" id="sim-op"></ul><p class="respuesta" id="sim-msg" aria-live="polite"></p><div class="fila"><button type="button" class="boton" id="sim-sig" hidden></button></div>';
+  $('sim').querySelector('.de').textContent = c.canal;
+  $('sim').querySelector('.cu').textContent = c.msg;
+  pregunta($('sim-op'), $('sim-msg'), c.op, (primera) => {
+    if (primera) primeros++;
+    const s = $('sim-sig');
+    s.hidden = false; s.textContent = caso < CASOS.length - 1 ? 'Siguiente caso' : 'Ver mi código';
+    s.onclick = () => { if (++caso < CASOS.length) simCaso(true); else simFin(); };
+  });
+  if (foco) { $('sim-paso').focus({ preventScroll: true }); $('sim').scrollIntoView({ block: 'start' }); }
+}
+function simFin() {
+  const cod = codigo(alumno, primeros);
+  let pred = '';
+  if (predMemoria !== null) {
+    pred = '<p>Al principio, con el mensaje de la beca, elegiste: <em>«' + PREDICCION[predMemoria] + '»</em> ' +
+      (predMemoria === 3
+        ? 'Era la mejor salida. Ahora además puedes decir por qué: hay prisa, piden la clave y el enlace no es de ninguna institución conocida.'
+        : '¿Harías lo mismo ahora? El mensaje te apura, te pide la clave del correo y trae un enlace que no es de ninguna institución conocida. Lo más seguro es no tocarlo y preguntar directamente donde dan las becas.') + '</p>';
+  }
+  $('sim').innerHTML = '<h3 id="sim-fin" tabindex="-1">Terminaste los cinco casos</h3><p class="quien"></p><p class="codigo">' + cod + '</p>' + pred +
+    '<p>Toma una captura de esta pantalla o copia el código, y entrégalo en el aula virtual.</p><div class="fila"><button type="button" class="boton" id="sim-copiar">Copiar código</button><button type="button" class="boton claro" id="sim-otra">Repetir el simulador</button><span id="sim-copiado" aria-live="polite"></span></div>';
+  $('sim').querySelector('.quien').textContent = alumno + ', acertaste ' + primeros + ' de 5 al primer intento. Tu código es:';
+  $('sim-copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(cod); $('sim-copiado').textContent = 'Copiado'; }
+    catch (e) { $('sim-copiado').textContent = 'No se pudo copiar. Selecciónalo a mano.'; }
+  };
+  $('sim-otra').onclick = simInicio;
+  $('sim-fin').focus({ preventScroll: true }); $('sim').scrollIntoView({ block: 'start' });
+  ponerProgreso('modulo-3', true);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  cargarMedios(); pintarPrediccion(); pintarCanales(); pintarSenales(); iniciarLab();
+  pregunta($('dominio'), $('dominio-msg'), DOMINIO);
+  simInicio();
+  MODULOS.forEach(m => { if (leer('progreso-' + m) === 'true') ponerProgreso(m, true); });
+  pintarAvance();
+});
+</script>
+</body>
+</html>
